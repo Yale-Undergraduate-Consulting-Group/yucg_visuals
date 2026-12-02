@@ -1,0 +1,824 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>YUCG Analytics</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* Layout: full-width bands stacked vertically (white / navy), logo-left header, two-column form + results on tool pages. Single light look by choice: the YUCG system is navy on white. */
+:root{
+  --navy:#1C366A;
+  --navy-72:rgba(28,54,106,.72);
+  --navy-45:rgba(28,54,106,.45);
+  --navy-20:rgba(28,54,106,.20);
+  --navy-06:rgba(28,54,106,.06);
+  --white:#FFFFFF;
+  --ink:#2F2E2E;
+  --gray:#A0A09F;
+  --rule:#E2E2E1;
+  --font:"YaleNew","Libre Caslon Text",Georgia,"Times New Roman",serif;
+  --lh:1.4;
+  --size-hero:clamp(38px,6.4vw,56px);
+  --size-h2:clamp(34px,5.4vw,50px);
+  --size-section:clamp(32px,5vw,46px);
+  --size-band:clamp(28px,4.2vw,38px);
+  --size-lead:clamp(18px,2.2vw,22px);
+  --size-ui:16px;
+  --gutter:max(clamp(16px,4vw,40px),env(safe-area-inset-left,0px));
+  --gutter-r:max(clamp(16px,4vw,40px),env(safe-area-inset-right,0px));
+  --section-pad:clamp(56px,9vw,104px);
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box;border-radius:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--white);color:var(--ink);font-family:var(--font);font-size:var(--size-ui);line-height:var(--lh);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--font);font-weight:700;color:var(--navy);line-height:var(--lh);margin:0;text-wrap:balance}
+p{margin:0}
+a{color:var(--navy)}
+:focus-visible{outline:2px solid var(--navy);outline-offset:3px}
+.on-navy :focus-visible{outline-color:var(--white)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:var(--gutter);padding-right:var(--gutter-r)}
+.lead{font-size:var(--size-lead);line-height:var(--lh);color:var(--ink);max-width:36em}
+.muted{color:#6E6D6C}
+.num{font-variant-numeric:tabular-nums}
+
+/* Header */
+.site-header{background:var(--white);border-bottom:1px solid var(--rule)}
+.site-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-block:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:16px;text-decoration:none}
+.brand img{height:52px;width:auto;display:block}
+.brand span{font-weight:700;font-size:22px;color:var(--navy);padding-left:16px;border-left:1px solid var(--gray);line-height:1.1}
+.nav{display:flex;gap:clamp(16px,2.4vw,32px);overflow-x:auto;max-width:100%;scrollbar-width:none}
+.nav a{font-weight:700;font-size:var(--size-ui);color:var(--navy);text-decoration:none;white-space:nowrap;padding-block:6px;opacity:.62;transition:opacity .15s}
+.nav a:hover,.nav a[aria-current="page"]{opacity:1}
+
+/* Bands */
+.band{padding-block:var(--section-pad)}
+.band-navy{background:var(--navy);color:var(--white)}
+.band-navy h1,.band-navy h2,.band-navy h3,.band-navy .lead{color:var(--white)}
+.hero h1{font-size:var(--size-hero);line-height:1;letter-spacing:.02em}
+.hero .kicker{font-size:var(--size-ui);opacity:.78;margin-bottom:18px}
+.hero .lead{margin-top:24px}
+.hero-actions{display:flex;gap:16px;flex-wrap:wrap;margin-top:40px}
+.tool-hero{padding-block:clamp(48px,7vw,80px)}
+
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,96px);align-items:start}
+.split h2{font-size:var(--size-h2)}
+.section-title{font-size:var(--size-section);text-align:center;margin-bottom:clamp(36px,5vw,64px)}
+.band-title{font-size:var(--size-band)}
+
+/* Buttons: square ghost buttons only */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:transparent;border:1px solid var(--navy);color:var(--navy);font:400 var(--size-ui)/1 var(--font);padding:13px 32px;cursor:pointer;text-decoration:none;transition:background .15s,color .15s;white-space:nowrap}
+.btn:hover{background:var(--navy);color:var(--white)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;background:transparent;color:var(--navy)}
+.btn-ghost{border-color:var(--white);color:var(--white)}
+.btn-ghost:hover{background:var(--white);color:var(--navy)}
+.btn-block{width:100%}
+
+/* Tools grid on home */
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tool{padding:8px clamp(20px,3vw,40px);display:flex;flex-direction:column;gap:16px}
+.tool + .tool{border-left:1px solid var(--rule)}
+.tool h3{font-size:28px}
+.tool p{flex:1}
+.tool .btn{align-self:flex-start;margin-top:8px}
+
+/* Tool page layout */
+.workspace{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:start}
+.panel{display:flex;flex-direction:column;gap:28px}
+.panel h2,.results h2{font-size:28px}
+.group{display:flex;flex-direction:column;gap:18px}
+.group-title{font-weight:700;color:var(--navy);font-size:20px;padding-bottom:8px;border-bottom:1px solid var(--navy)}
+.note{background:var(--navy-06);padding:16px 18px;font-size:15px}
+.note strong{color:var(--navy)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-weight:700;color:var(--navy);font-size:15px}
+.field .hint{font-size:14px;color:#6E6D6C}
+.control{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--gray);transition:border-color .15s}
+.control:focus-within{border-color:var(--navy)}
+.control .prefix{color:var(--navy);font-weight:700}
+input[type=text],input[type=number],input[type=password],select,textarea{font:400 var(--size-ui)/1.4 var(--font);color:var(--ink);background:transparent;border:0;padding:10px 0;width:100%;min-width:0}
+input:focus,select:focus,textarea:focus{outline:none}
+.control:has(:focus-visible){border-color:var(--navy);box-shadow:0 1px 0 var(--navy)}
+input::placeholder{color:var(--gray)}
+select{appearance:none;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--navy) 50%),linear-gradient(135deg,var(--navy) 50%,transparent 50%);background-position:calc(100% - 12px) 55%,calc(100% - 7px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px}
+input[type=range]{width:100%;accent-color:var(--navy)}
+.range-row{display:flex;align-items:center;gap:14px}
+.range-row output{font-weight:700;color:var(--navy);min-width:2ch;text-align:right}
+.seg{display:grid;grid-template-columns:1fr 1fr}
+.seg button{font:400 var(--size-ui)/1 var(--font);padding:12px;border:1px solid var(--navy);background:transparent;color:var(--navy);cursor:pointer}
+.seg button + button{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--navy);color:var(--white)}
+
+/* Results */
+.results{display:flex;flex-direction:column;gap:40px;min-width:0}
+.results-head{display:flex;flex-direction:column;gap:6px}
+.demo-flag{font-size:14px;color:#6E6D6C;font-style:italic}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi{padding:4px 20px}
+.kpi:first-child{padding-left:0}
+.kpi + .kpi{border-left:1px solid var(--rule)}
+.kpi-v{font-size:clamp(28px,3.4vw,38px);font-weight:700;color:var(--navy);line-height:1.2;font-variant-numeric:tabular-nums}
+.kpi-l{font-size:14px;color:#6E6D6C}
+.chart-block{display:flex;flex-direction:column;gap:14px}
+.chart-title{font-weight:700;color:var(--navy);font-size:20px}
+.chart-sub{font-size:14px;color:#6E6D6C;margin-top:-10px}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart svg text{font-family:var(--font);fill:var(--ink);font-size:12px}
+.legend{display:flex;gap:20px;flex-wrap:wrap;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:12px;height:12px;display:inline-block}
+.stack{display:flex;height:36px;width:100%}
+.stack div{height:100%;display:flex;align-items:center;justify-content:center;color:var(--white);font-size:13px;font-variant-numeric:tabular-nums;min-width:0;overflow:hidden}
+.c-pos{background:var(--navy)}
+.c-neu{background:var(--gray)}
+.c-neg{background:var(--navy-20)}
+.stack .c-neg{color:var(--navy)}
+.div-bars{display:flex;flex-direction:column;gap:10px}
+.div-row{display:grid;grid-template-columns:minmax(90px,160px) minmax(0,1fr) 52px;gap:14px;align-items:center;font-size:15px}
+.div-row .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.div-track{position:relative;height:18px;background:linear-gradient(var(--rule),var(--rule)) center/1px 100% no-repeat}
+.div-track b{position:absolute;top:2px;bottom:2px}
+.div-row .val{text-align:right;font-variant-numeric:tabular-nums;color:var(--navy);font-weight:700}
+.h-bars{display:flex;flex-direction:column;gap:10px}
+.h-row{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr) 56px;gap:14px;align-items:center;font-size:15px}
+.h-row .bar{height:18px;background:var(--navy)}
+.h-row .val{text-align:right;font-variant-numeric:tabular-nums;color:var(--navy);font-weight:700}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:700;color:var(--navy);padding:10px 12px 10px 0;border-bottom:1px solid var(--navy);white-space:nowrap}
+td{padding:12px 12px 12px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td.r,th.r{text-align:right}
+.score{font-weight:700;font-variant-numeric:tabular-nums;color:var(--navy)}
+.score.neg{color:var(--ink)}
+.empty{padding:40px 0;color:#6E6D6C;font-size:var(--size-lead)}
+
+/* Dropzone */
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:40px 20px;background:var(--navy-06);cursor:pointer;outline:1px dashed var(--gray);outline-offset:-1px;transition:background .15s}
+.drop.over,.drop:hover{background:var(--navy-20)}
+.drop strong{color:var(--navy);font-size:18px}
+.queue{list-style:none;margin:0;padding:0}
+.queue li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.queue li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.queue button{background:none;border:0;color:var(--navy);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:14px;padding:6px 12px;border:1px solid var(--navy);color:var(--navy)}
+.chip.neg{border-color:var(--gray);color:var(--ink)}
+blockquote{margin:0;padding:12px 0 12px 18px;border-left:1px solid var(--navy);font-style:italic}
+
+/* Map */
+.map-search{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:16px;align-items:end}
+.map{position:relative;background:#F4F5F7;aspect-ratio:16/9;max-width:100%;overflow:hidden}
+.map svg{width:100%;height:100%;display:block}
+.map .street{stroke:var(--white);stroke-width:7}
+.map .street-sm{stroke:var(--white);stroke-width:3}
+.map .park{fill:var(--navy-06)}
+.map .street-name{font-family:var(--font);font-size:11px;fill:var(--gray);font-style:italic}
+.pin{cursor:pointer}
+.pin rect{fill:var(--white);stroke:var(--navy);stroke-width:1.5;transition:fill .15s}
+.pin text{font-family:var(--font);font-size:12px;font-weight:700;fill:var(--navy);pointer-events:none}
+.pin[aria-pressed="true"] rect{fill:var(--navy)}
+.pin[aria-pressed="true"] text{fill:var(--white)}
+.pin:focus-visible{outline:none}
+.pin:focus-visible rect{stroke-width:3}
+.loc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:32px}
+.loc-list li{break-inside:avoid}
+.loc-list label{display:flex;gap:10px;align-items:baseline;padding:7px 0;font-size:15px;cursor:pointer}
+.loc-list input{accent-color:var(--navy)}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:16px 0;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:20px;align-items:baseline;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary h3{font-size:20px}
+summary h3::before{content:"+ ";color:var(--gray)}
+details[open] summary h3::before{content:"– "}
+.reviews{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding-bottom:24px}
+.reviews ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.reviews li{font-size:15px}
+.reviews .meta{font-size:13px;color:#6E6D6C;margin-top:2px}
+.stars{color:var(--navy);letter-spacing:2px}
+
+/* Analytics gate */
+.gate{max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:22px;text-align:left}
+.gate h2{font-size:32px}
+.error{font-size:15px;color:var(--ink)}
+.dash-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(32px,5vw,64px)}
+
+/* Footer */
+.site-footer{padding-block:56px;border-top:1px solid var(--rule)}
+.site-footer .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap}
+.site-footer img{height:56px;width:auto;display:block;margin-bottom:14px}
+.site-footer p{font-size:15px}
+.status{display:inline-flex;align-items:center;gap:10px;font-size:15px}
+.status i{width:9px;height:9px;background:var(--gray);display:inline-block}
+
+@media (max-width:900px){
+  .split,.workspace,.dash-grid{grid-template-columns:minmax(0,1fr)}
+  .tools{grid-template-columns:minmax(0,1fr)}
+  .tool{padding:28px 0}
+  .tool + .tool{border-left:0;border-top:1px solid var(--rule)}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px}
+  .kpi:nth-child(3){padding-left:0;border-left:0}
+  .reviews{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .map-search{grid-template-columns:minmax(0,1fr)}
+  .loc-list{columns:1}
+  .site-header .wrap{flex-direction:column;align-items:flex-start;gap:10px}
+  .div-row,.h-row{grid-template-columns:minmax(70px,110px) minmax(0,1fr) 48px;gap:10px}
+  summary{grid-template-columns:minmax(0,1fr) auto}
+  summary .rv-count{display:none}
+}
+</style>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#home" aria-label="YUCG Analytics home">
+      <img src="data:image/png;base64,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" alt="YUCG">
+      <span>Analytics</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#home" data-nav="home">Home</a>
+      <a href="#reddit" data-nav="reddit">Reddit Analyzer</a>
+      <a href="#sentiment" data-nav="sentiment">Sentiment Analyzer</a>
+      <a href="#reviews" data-nav="reviews">Google Reviews</a>
+      <a href="#analytics" data-nav="analytics">Analytics</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ===== Home ===== -->
+<section data-view="home">
+  <div class="band band-navy hero on-navy">
+    <div class="wrap">
+      <p class="kicker">Analytics workspace</p>
+      <h1>YUCG<br>Analytics</h1>
+      <p class="lead">A platform for technical analysis to support YUCG's internal operations and project capabilities.</p>
+      <div class="hero-actions">
+        <a class="btn btn-ghost" href="#reddit">Reddit Analyzer</a>
+        <a class="btn btn-ghost" href="#sentiment">Sentiment Analyzer</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="wrap split">
+      <h2>What Is<br>This For?</h2>
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <p class="lead">Project teams use these tools to turn public conversation and interview notes into evidence a client can act on: what customers say about a brand, how they feel about it, and how it compares with competitors.</p>
+        <p class="lead">Every analysis runs in minutes, so teams can test a hypothesis during a working session instead of waiting for a research sprint.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="band" style="padding-top:0">
+    <div class="wrap">
+      <h2 class="section-title">Our Tools</h2>
+      <div class="tools">
+        <article class="tool">
+          <h3>Reddit Analyzer</h3>
+          <p>Analyze sentiment of Reddit discussions on any topic across subreddits.</p>
+          <a class="btn" href="#reddit">Open tool</a>
+        </article>
+        <article class="tool">
+          <h3>Sentiment Analyzer</h3>
+          <p>Analyze interview transcripts to extract sentiment insights and patterns.</p>
+          <a class="btn" href="#sentiment">Open tool</a>
+        </article>
+        <article class="tool">
+          <h3>Google Reviews Analyzer</h3>
+          <p>Search for businesses on a map and analyze their Google reviews with sentiment scoring.</p>
+          <a class="btn" href="#reviews">Open tool</a>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <div class="band band-navy on-navy">
+    <div class="wrap split" style="align-items:center">
+      <h2 class="band-title">In Development</h2>
+      <p class="lead">New tools are on the way, with more analytics and insights for project teams. Have an idea for one? Raise it with the analytics team at the next general meeting.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Reddit ===== -->
+<section data-view="reddit" hidden>
+  <div class="band band-navy hero tool-hero on-navy">
+    <div class="wrap">
+      <p class="kicker">Reddit tool</p>
+      <h1>Reddit Analyzer</h1>
+      <p class="lead">Analyze sentiment of Reddit discussions on any topic across subreddits.</p>
+    </div>
+  </div>
+  <div class="band">
+    <div class="wrap workspace">
+      <form class="panel" id="reddit-form" novalidate>
+        <div class="seg" role="group" aria-label="Mode">
+          <button type="button" id="rd-mode-single" aria-pressed="true" data-mode="single">Single subreddit</button>
+          <button type="button" id="rd-mode-multi" aria-pressed="false" data-mode="multi">Multi-subreddit</button>
+        </div>
+        <p class="note"><strong>Instructions:</strong> Enter a subreddit name (without "r/") and a search query. Reddit search syntax works, such as <em>term1 OR term2</em> or <em>-excludeterm</em>.</p>
+        <div class="group">
+          <div class="field">
+            <label for="rd-sub" id="rd-sub-label">Subreddit</label>
+            <div class="control"><span class="prefix">r/</span><input type="text" id="rd-sub" value="travel" autocomplete="off"></div>
+            <span class="hint" id="rd-sub-hint" hidden>Separate subreddits with commas.</span>
+          </div>
+          <div class="field">
+            <label for="rd-q">Search query</label>
+            <div class="control"><input type="text" id="rd-q" value="Turkish Airlines" autocomplete="off"></div>
+          </div>
+        </div>
+        <div class="group">
+          <div class="group-title">Settings</div>
+          <div class="field">
+            <label for="rd-range">Time range</label>
+            <div class="control"><select id="rd-range">
+              <option value="hour">Past hour</option>
+              <option value="day">Past 24 hours</option>
+              <option value="week">Past week</option>
+              <option value="month">Past month</option>
+              <option value="year" selected>Past year</option>
+              <option value="all">All time</option>
+            </select></div>
+          </div>
+          <div class="field">
+            <label for="rd-max">Max posts (optional)</label>
+            <div class="control"><input type="number" id="rd-max" min="1" max="500" placeholder="No limit"></div>
+          </div>
+        </div>
+        <button class="btn btn-block" type="submit" id="rd-go">Analyze Reddit</button>
+      </form>
+      <div class="results" id="reddit-results" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Sentiment ===== -->
+<section data-view="sentiment" hidden>
+  <div class="band band-navy hero tool-hero on-navy">
+    <div class="wrap">
+      <p class="kicker">Transcript tool</p>
+      <h1>Sentiment Analyzer</h1>
+      <p class="lead">Upload interview transcripts and generate sentiment metrics in a single run.</p>
+    </div>
+  </div>
+  <div class="band">
+    <div class="wrap workspace">
+      <form class="panel" id="st-form" novalidate>
+        <p class="note"><strong>Instructions:</strong> Upload transcript files (.docx or .txt) exported from transcription tools such as Otter.ai, Rev or Descript. Name each file after the interviewee, for example Erin_Yoon.docx.</p>
+        <label class="drop" id="st-drop" for="st-files">
+          <strong>Drop transcript files here or click to browse</strong>
+          <span class="muted">.docx and .txt</span>
+          <input type="file" id="st-files" accept=".txt,.docx" multiple hidden>
+        </label>
+        <div class="group">
+          <div class="group-title">Queue</div>
+          <ul class="queue" id="st-queue"></ul>
+        </div>
+        <div class="group">
+          <div class="field">
+            <label for="st-target">Target company</label>
+            <div class="control"><input type="text" id="st-target" value="Blue Bottle" autocomplete="off"></div>
+            <span class="hint">Sentences mentioning this company are analyzed for word-sentiment associations.</span>
+          </div>
+          <div class="field">
+            <label for="st-comp">Competitor services</label>
+            <div class="control"><input type="text" id="st-comp" value="Starbucks, Dunkin" autocomplete="off"></div>
+            <span class="hint">Comma-separated. Sentences mentioning these are separated out so competitor comparisons don't skew the target analysis. Leave blank to skip.</span>
+          </div>
+        </div>
+        <button class="btn btn-block" type="submit" id="st-go">Run analysis</button>
+      </form>
+      <div class="results" id="st-results" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Google Reviews ===== -->
+<section data-view="reviews" hidden>
+  <div class="band band-navy hero tool-hero on-navy">
+    <div class="wrap">
+      <p class="kicker">Reviews tool</p>
+      <h1>Google Reviews Analyzer</h1>
+      <p class="lead">Search for businesses, select locations on the map, and analyze their Google reviews with sentiment scoring.</p>
+    </div>
+  </div>
+  <div class="band">
+    <div class="wrap" style="display:flex;flex-direction:column;gap:32px">
+      <p class="note"><strong>Instructions:</strong> Search for a business and location, for example "Starbucks" in "New Haven, CT". Click pins on the map, or tick locations in the list, to select them for review analysis.</p>
+      <form class="map-search" id="gr-search" novalidate>
+        <div class="field"><label for="gr-q">Business</label><div class="control"><input type="text" id="gr-q" value="Starbucks" autocomplete="off"></div></div>
+        <div class="field"><label for="gr-city">City (optional)</label><div class="control"><input type="text" id="gr-city" value="New Haven, CT" autocomplete="off"></div></div>
+        <button class="btn" type="submit">Search</button>
+      </form>
+      <div class="workspace">
+        <div class="panel">
+          <div class="group">
+            <div class="group-title">Settings</div>
+            <div class="field">
+              <label for="gr-n">Max locations (N)</label>
+              <span class="hint">Maximum number of locations you can select on the map.</span>
+              <div class="range-row"><input type="range" id="gr-n" min="1" max="10" value="4"><output id="gr-n-out" for="gr-n">4</output></div>
+            </div>
+            <div class="field">
+              <label for="gr-x">Top reviews (x)</label>
+              <span class="hint">How many of the most positive and most negative reviews to highlight per location.</span>
+              <div class="range-row"><input type="range" id="gr-x" min="1" max="6" value="3"><output id="gr-x-out" for="gr-x">3</output></div>
+            </div>
+          </div>
+          <div class="group">
+            <div class="group-title">Locations <span class="muted" id="gr-count" style="font-weight:400;font-size:15px"></span></div>
+            <ul class="loc-list" id="gr-list"></ul>
+          </div>
+          <button class="btn btn-block" type="button" id="gr-go">Analyze reviews</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+          <div class="map" id="gr-map"></div>
+          <p class="demo-flag">Schematic map with example locations. Live map tiles and Google data are not connected in this preview.</p>
+        </div>
+      </div>
+      <div class="results" id="gr-results" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Analytics ===== -->
+<section data-view="analytics" hidden>
+  <div class="band band-navy hero tool-hero on-navy">
+    <div class="wrap">
+      <p class="kicker">Usage metrics</p>
+      <h1>Analytics</h1>
+      <p class="lead">Track site traffic, tool usage and analysis activity.</p>
+    </div>
+  </div>
+  <div class="band">
+    <div class="wrap">
+      <form class="gate" id="an-gate" novalidate>
+        <h2>Analytics Access</h2>
+        <p>Enter the analytics password to continue.</p>
+        <div class="field">
+          <label for="an-pw">Password</label>
+          <div class="control"><input type="password" id="an-pw" autocomplete="off"></div>
+          <span class="hint">Preview password: yucg-demo</span>
+        </div>
+        <p class="error" id="an-err" hidden>That password didn't match. Check it and try again.</p>
+        <button class="btn btn-block" type="submit">Unlock</button>
+      </form>
+      <div class="results" id="an-dash" hidden></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div>
+      <img src="data:image/png;base64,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" alt="YUCG">
+      <p>Yale Undergraduate Consulting Group<br>New Haven, CT</p>
+    </div>
+    <span class="status"><i></i>Preview mode: results use example data</span>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n.toLocaleString('en-US');
+const sgn = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function hash(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed) { let a = seed; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------- Routing ---------- */
+const VIEWS = ['home', 'reddit', 'sentiment', 'reviews', 'analytics'];
+function show(v) {
+  if (!VIEWS.includes(v)) v = 'home';
+  $$('[data-view]').forEach(s => s.hidden = s.dataset.view !== v);
+  $$('[data-nav]').forEach(a => a.dataset.nav === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  window.scrollTo({ top: 0 });
+}
+addEventListener('hashchange', () => show(location.hash.slice(1)));
+
+/* ---------- Chart helpers ---------- */
+function niceMax(v) { if (v <= 0) return 1; const p = 10 ** Math.floor(Math.log10(v)); return Math.ceil(v / p) * p; }
+function lineChart({ labels, series, min = 0, max, label, fmtY = v => fmt(v) }) {
+  const W = 720, H = 250, m = { t: 14, r: 18, b: 30, l: 46 };
+  const hi = max ?? niceMax(Math.max(...series.flatMap(s => s.values)));
+  const x = i => m.l + (W - m.l - m.r) * (labels.length === 1 ? .5 : i / (labels.length - 1));
+  const y = v => H - m.b - (H - m.t - m.b) * (v - min) / (hi - min);
+  let g = '';
+  for (let k = 0; k <= 4; k++) {
+    const v = min + (hi - min) * k / 4;
+    g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#E2E2E1" stroke-dasharray="${v === 0 && min < 0 ? '0' : '3 4'}"/>`;
+    g += `<text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${fmtY(v)}</text>`;
+  }
+  const step = Math.ceil(labels.length / 8);
+  labels.forEach((l, i) => { if (i % step === 0 || i === labels.length - 1) g += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${esc(l)}</text>`; });
+  series.forEach(s => {
+    const d = s.values.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+    if (s.area) g += `<path d="${d}L${x(s.values.length - 1)},${y(Math.max(min, 0))}L${x(0)},${y(Math.max(min, 0))}Z" fill="rgba(28,54,106,.08)"/>`;
+    g += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.25" ${s.dash ? 'stroke-dasharray="5 5"' : ''}/>`;
+    const li = s.values.length - 1;
+    g += `<rect x="${x(li) - 4}" y="${y(s.values[li]) - 4}" width="8" height="8" fill="${s.color}"/>`;
+  });
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${g}</svg></div>`;
+}
+function divBars(rows) {
+  return `<div class="div-bars">${rows.map(r => {
+    const w = Math.abs(r.value) * 50, left = r.value >= 0 ? 50 : 50 - w;
+    return `<div class="div-row"><span class="lbl" title="${esc(r.label)}">${esc(r.label)}</span><div class="div-track"><b style="left:${left}%;width:${w}%;background:${r.value >= 0 ? 'var(--navy)' : 'var(--gray)'}"></b></div><span class="val">${sgn(r.value)}</span></div>`;
+  }).join('')}</div>`;
+}
+function hBars(rows, fmtV = fmt) {
+  const max = Math.max(...rows.map(r => r.value), 1);
+  return `<div class="h-bars">${rows.map(r => `<div class="h-row"><span>${esc(r.label)}</span><div><div class="bar" style="width:${r.value / max * 100}%;${r.color ? 'background:' + r.color : ''}"></div></div><span class="val">${fmtV(r.value)}</span></div>`).join('')}</div>`;
+}
+function stack(pos, neu, neg) {
+  const t = pos + neu + neg || 1, p = v => Math.round(v / t * 100);
+  return `<div class="stack" role="img" aria-label="Positive ${p(pos)}%, neutral ${p(neu)}%, negative ${p(neg)}%">
+    <div class="c-pos" style="width:${pos / t * 100}%">${p(pos) >= 8 ? p(pos) + '%' : ''}</div>
+    <div class="c-neu" style="width:${neu / t * 100}%">${p(neu) >= 8 ? p(neu) + '%' : ''}</div>
+    <div class="c-neg" style="width:${neg / t * 100}%">${p(neg) >= 8 ? p(neg) + '%' : ''}</div></div>
+    <div class="legend"><span><i class="c-pos"></i>Positive</span><span><i class="c-neu"></i>Neutral</span><span><i class="c-neg"></i>Negative</span></div>`;
+}
+const kpis = items => `<div class="kpis">${items.map(([v, l]) => `<div class="kpi"><div class="kpi-v">${v}</div><div class="kpi-l">${l}</div></div>`).join('')}</div>`;
+const scoreCell = v => `<span class="score ${v < 0 ? 'neg' : ''}">${sgn(v)}</span>`;
+function busy(btn, label, fn) {
+  const txt = btn.textContent; btn.disabled = true; btn.textContent = label;
+  setTimeout(() => { fn(); btn.disabled = false; btn.textContent = txt; }, 650);
+}
+
+/* ---------- Reddit Analyzer ---------- */
+let rdMode = 'single';
+$$('.seg button').forEach(b => b.addEventListener('click', () => {
+  rdMode = b.dataset.mode;
+  $$('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('#rd-sub-label').textContent = rdMode === 'single' ? 'Subreddit' : 'Subreddits';
+  $('#rd-sub-hint').hidden = rdMode === 'single';
+  if (rdMode === 'multi' && !$('#rd-sub').value.includes(',')) $('#rd-sub').value = 'travel, TurkishAirlines, awardtravel';
+  if (rdMode === 'single') $('#rd-sub').value = $('#rd-sub').value.split(',')[0].trim();
+}));
+const RD_TEMPLATES = [
+  ['{q} on a long-haul flight: worth it?', .2], ['Just flew {q}. Honest review', .35], ['{q} lost my bag, any advice?', -.65],
+  ['Why is {q} so cheap right now?', 0], ['{q} lounge experience was excellent', .7], ['Complaint thread: {q} customer service', -.7],
+  ['{q} vs. the competition for Europe trips', .05], ['Upgraded on {q} today and loved it', .75], ['{q} cancelled my connection with no notice', -.8],
+  ['Tips for booking {q} with points', .25], ['Is {q} reliable for tight connections?', -.15], ['Food on {q} is better than I expected', .55]
+];
+const RANGES = { hour: [8, 6, i => `−${60 - i * 10}m`], day: [30, 8, i => `${i * 3}:00`], week: [70, 7, i => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i]],
+  month: [140, 4, i => `Week ${i + 1}`], year: [260, 12, i => ['Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'][i]], all: [420, 6, i => String(2021 + i)] };
+function runReddit() {
+  const out = $('#reddit-results');
+  const subs = $('#rd-sub').value.split(',').map(s => s.trim().replace(/^r\//, '')).filter(Boolean).slice(0, rdMode === 'single' ? 1 : 8);
+  const q = $('#rd-q').value.trim(), rk = $('#rd-range').value;
+  if (!subs.length || !q) { out.innerHTML = `<p class="empty">Enter a subreddit and a search query to begin analysis.</p>`; return; }
+  const [defN, B, lab] = RANGES[rk];
+  const n = clamp(parseInt($('#rd-max').value) || defN, 1, 500);
+  const r = rng(hash(subs.join() + '|' + q.toLowerCase() + '|' + rk));
+  const subBias = Object.fromEntries(subs.map(s => [s, (r() - .5) * .5]));
+  const posts = Array.from({ length: n }, (_, i) => {
+    const [t, bias] = RD_TEMPLATES[Math.floor(r() * RD_TEMPLATES.length)];
+    const sub = subs[i % subs.length];
+    return { title: t.replace('{q}', q), sub, score: clamp(bias + subBias[sub] + (r() - .5) * .7, -1, 1),
+      up: Math.floor(r() ** 3 * 2400) + 3, comments: Math.floor(r() ** 2 * 320), b: Math.floor(r() * B) };
+  });
+  const pos = posts.filter(p => p.score > .15).length, neg = posts.filter(p => p.score < -.15).length, neu = n - pos - neg;
+  const avg = posts.reduce((a, p) => a + p.score, 0) / n;
+  const buckets = Array.from({ length: B }, (_, i) => { const ps = posts.filter(p => p.b === i); return ps.length ? ps.reduce((a, p) => a + p.score, 0) / ps.length : 0; });
+  const vol = Array.from({ length: B }, (_, i) => posts.filter(p => p.b === i).length);
+  const sorted = [...posts].sort((a, b) => b.score - a.score);
+  const rows = ps => ps.map(p => `<tr><td>${esc(p.title)}</td><td>r/${esc(p.sub)}</td><td class="r num">${fmt(p.up)}</td><td class="r num">${fmt(p.comments)}</td><td class="r">${scoreCell(p.score)}</td></tr>`).join('');
+  const head = `<tr><th>Post</th><th>Subreddit</th><th class="r">Upvotes</th><th class="r">Comments</th><th class="r">Score</th></tr>`;
+  out.innerHTML = `
+    <div class="results-head"><h2>“${esc(q)}” in ${subs.map(s => 'r/' + esc(s)).join(', ')}</h2>
+      <p class="demo-flag">Example results generated in the browser. The live tool reads Reddit through the YUCG backend.</p></div>
+    ${kpis([[fmt(n), 'Posts analyzed'], [fmt(posts.reduce((a, p) => a + p.comments, 0)), 'Comments read'], [sgn(avg), 'Mean sentiment (−1 to +1)'], [Math.round(pos / n * 100) + '%', 'Positive posts']])}
+    <div class="chart-block"><div class="chart-title">Sentiment mix</div>${stack(pos, neu, neg)}</div>
+    <div class="chart-block"><div class="chart-title">Mean sentiment over time</div><p class="chart-sub">${esc($('#rd-range').selectedOptions[0].text)}, ${fmt(n)} posts</p>
+      ${lineChart({ labels: buckets.map((_, i) => lab(i)), series: [{ values: buckets.map(v => +v.toFixed(3)), color: '#1C366A' }], min: -1, max: 1, label: 'Mean sentiment over time', fmtY: v => sgn(v) })}</div>
+    ${subs.length > 1 ? `<div class="chart-block"><div class="chart-title">Mean sentiment by subreddit</div>${divBars(subs.map(s => { const ps = posts.filter(p => p.sub === s); return { label: 'r/' + s, value: ps.reduce((a, p) => a + p.score, 0) / (ps.length || 1) }; }))}</div>` : ''}
+    <div class="chart-block"><div class="chart-title">Post volume</div>${hBars(vol.map((v, i) => ({ label: lab(i), value: v })))}</div>
+    <div class="chart-block"><div class="chart-title">Most positive posts</div><div class="table-wrap"><table>${head}${rows(sorted.slice(0, 5))}</table></div></div>
+    <div class="chart-block"><div class="chart-title">Most negative posts</div><div class="table-wrap"><table>${head}${rows(sorted.slice(-5).reverse())}</table></div></div>`;
+}
+$('#reddit-form').addEventListener('submit', e => { e.preventDefault(); busy($('#rd-go'), 'Analyzing…', runReddit); });
+
+/* ---------- Sentiment Analyzer (real lexicon scoring of uploaded text) ---------- */
+const POS = new Set('good great love loved excellent amazing helpful easy fast friendly comfortable clean best better reliable recommend happy smooth nice impressed efficient affordable professional pleasant enjoy enjoyed useful value seamless quick convenient favorite favourite quality quiet perfect fantastic delicious fresh welcoming worth'.split(' '));
+const NEG = new Set('bad terrible hate awful slow rude dirty worst worse delay delayed delays expensive overpriced poor broken lost confusing frustrating frustrated cancel cancelled disappointing disappointed problem problems issue issues difficult uncomfortable late complaint crowded noisy cold stale annoying unreliable wrong'.split(' '));
+const NEGATORS = new Set("not never no don't didn't isn't wasn't aren't won't can't hardly".split(' '));
+const STOP = new Set("the a an and or but i you he she it we they me my our your to of in on at for with is was are were be been this that there their them so as if then than just really very also only about from by have has had do does did would could should can will its it's i'm i've don't didn't not no which what when how who because too more most some any all one go went get got like feel feels much many lot even still well".split(' '));
+function scoreSentence(s) {
+  const w = s.toLowerCase().match(/[a-z']+/g) || []; let sc = 0, hits = 0;
+  w.forEach((t, i) => {
+    let v = POS.has(t) ? 1 : NEG.has(t) ? -1 : 0; if (!v) return;
+    if (NEGATORS.has(w[i - 1]) || NEGATORS.has(w[i - 2]) || NEGATORS.has(w[i - 3])) v = -v;
+    sc += v; hits++;
+  });
+  return hits ? clamp(sc / Math.sqrt(hits + 1), -1, 1) : 0;
+}
+const SAMPLES = [
+  ['Erin_Yoon.txt', `Interviewer: How often do you buy coffee near campus?
+Erin: Almost every day. I usually go to Blue Bottle on Chapel because the coffee is excellent and the staff are friendly.
+Erin: The line can be slow in the morning, which is frustrating when I have a nine o'clock class.
+Interviewer: How does it compare to other options?
+Erin: Starbucks is more convenient and the app is easy, but the drinks are not as good.
+Erin: Blue Bottle is expensive, honestly. I wish they had a student discount.
+Erin: Still, I would recommend Blue Bottle to friends who care about quality.
+Erin: Dunkin is fast but I never enjoy the coffee there.`],
+  ['Marcus_Lee.txt', `Interviewer: Tell me about your last visit.
+Marcus: I went to Blue Bottle last week and the pour-over was great.
+Marcus: The seating at Blue Bottle is uncomfortable and there are never enough outlets, so I don't stay to study.
+Marcus: Prices at Blue Bottle feel expensive compared to Starbucks.
+Interviewer: Anything you liked?
+Marcus: The baristas are professional and the space is clean.
+Marcus: Starbucks has better hours and a reliable mobile order, which matters a lot to me.
+Marcus: Overall I'm happy with Blue Bottle but I only go on weekends.`],
+  ['Priya_Shah.txt', `Interviewer: What brings you back?
+Priya: Blue Bottle is my favorite. The cold brew is amazing and the staff remember my order.
+Priya: The mobile ordering at Blue Bottle is confusing and it lost my order twice.
+Priya: Starbucks is reliable but the coffee is bad.
+Priya: I love the quiet atmosphere at Blue Bottle.
+Priya: Dunkin is cheap, which is the only reason I go.`]
+];
+let queue = SAMPLES.map(([name, text]) => ({ name, text, sample: true }));
+function renderQueue() {
+  $('#st-queue').innerHTML = queue.length ? queue.map((f, i) => `<li><span>${esc(f.name)}${f.sample ? ' <span class="muted">(example)</span>' : ''}${f.error ? ' <span class="muted">· ' + esc(f.error) + '</span>' : ''}</span><button type="button" data-rm="${i}" aria-label="Remove ${esc(f.name)}">Remove</button></li>`).join('')
+    : `<li><span class="muted">No files selected yet.</span></li>`;
+}
+$('#st-queue').addEventListener('click', e => { const i = e.target.dataset.rm; if (i != null) { queue.splice(+i, 1); renderQueue(); } });
+async function readFile(f) {
+  if (/\.txt$/i.test(f.name)) return f.text();
+  if (/\.docx$/i.test(f.name) && window.JSZip) {
+    const zip = await JSZip.loadAsync(f); const xml = await zip.file('word/document.xml').async('string');
+    const d = new DOMParser().parseFromString(xml.replace(/<\/w:p>/g, '</w:p>\n'), 'text/xml');
+    return d.documentElement.textContent;
+  }
+  throw new Error('unsupported');
+}
+async function addFiles(files) {
+  if (queue.every(f => f.sample)) queue = [];
+  for (const f of files) {
+    try { queue.push({ name: f.name, text: await readFile(f) }); }
+    catch { queue.push({ name: f.name, text: '', error: "couldn't read this file" }); }
+  }
+  renderQueue();
+}
+$('#st-files').addEventListener('change', e => { addFiles([...e.target.files]); e.target.value = ''; });
+const drop = $('#st-drop');
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => addFiles([...e.dataTransfer.files]));
+
+function runSentiment() {
+  const out = $('#st-results');
+  const target = $('#st-target').value.trim(), tl = target.toLowerCase();
+  const comps = $('#st-comp').value.split(',').map(s => s.trim()).filter(Boolean);
+  const files = queue.filter(f => f.text);
+  if (!files.length) { out.innerHTML = `<p class="empty">Add at least one transcript to run the analysis.</p>`; return; }
+  const people = files.map(f => {
+    const name = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+    const sents = f.text.split(/\n+/).filter(l => !/^\s*interviewer\s*:/i.test(l)).map(l => l.replace(/^\s*[\w .'-]{1,30}:\s*/, ''))
+      .flatMap(l => l.split(/(?<=[.!?])\s+/)).map(s => s.trim()).filter(s => s.split(' ').length > 2);
+    const tagged = sents.map(s => { const lo = s.toLowerCase(); const c = comps.find(x => lo.includes(x.toLowerCase()));
+      return { s, score: scoreSentence(s), comp: c || null, target: !!tl && lo.includes(tl) }; });
+    const mean = a => a.length ? a.reduce((x, y) => x + y.score, 0) / a.length : 0;
+    const tgt = tagged.filter(t => t.target && !t.comp), cmp = tagged.filter(t => t.comp);
+    return { name, tagged, overall: mean(tagged), tgt, tMean: mean(tgt), cmp, cMean: mean(cmp) };
+  });
+  // word associations around the target
+  const assoc = {};
+  const tw = new Set(tl.split(/\s+/));
+  people.forEach(p => p.tgt.forEach(t => (t.s.toLowerCase().match(/[a-z']+/g) || []).forEach(w => {
+    if (STOP.has(w) || tw.has(w) || w.length < 4) return; (assoc[w] ||= { n: 0, sum: 0 }); assoc[w].n++; assoc[w].sum += t.score;
+  })));
+  const words = Object.entries(assoc).map(([w, a]) => ({ w, n: a.n, v: a.sum / a.n, lex: POS.has(w) || NEG.has(w) }))
+    .sort((a, b) => b.lex - a.lex || b.n - a.n || Math.abs(b.v) - Math.abs(a.v)).slice(0, 10);
+  const allT = people.flatMap(p => p.tgt), allC = people.flatMap(p => p.cmp);
+  const compRows = comps.map(c => { const ss = allC.filter(t => t.comp === c); return { label: c, value: ss.length ? ss.reduce((a, t) => a + t.score, 0) / ss.length : 0, n: ss.length }; }).filter(r => r.n);
+  const tMean = allT.length ? allT.reduce((a, t) => a + t.score, 0) / allT.length : 0;
+  const quotes = [...allT].sort((a, b) => b.score - a.score);
+  out.innerHTML = `
+    <div class="results-head"><h2>${esc(target || 'Transcript')} sentiment across ${people.length} interview${people.length > 1 ? 's' : ''}</h2>
+      <p class="demo-flag">Scored in your browser with a word-list model. Files never leave this page. ${queue.some(f => f.sample) ? 'The queue holds three example transcripts until you add your own.' : ''}</p></div>
+    ${kpis([[people.length, 'Interviews'], [fmt(people.reduce((a, p) => a + p.tagged.length, 0)), 'Sentences scored'], [allT.length, `Mentions of ${esc(target || 'target')}`], [sgn(tMean), 'Mean target sentiment']])}
+    <div class="chart-block"><div class="chart-title">Sentiment toward ${esc(target || 'the target')}, by interviewee</div><p class="chart-sub">Mean score of sentences that mention the target and no competitor (−1 to +1)</p>${divBars(people.map(p => ({ label: p.name, value: p.tMean })))}</div>
+    ${compRows.length ? `<div class="chart-block"><div class="chart-title">Competitor mentions, separated out</div><p class="chart-sub">Sentences naming a competitor are kept out of the target score</p>${divBars([{ label: target || 'Target', value: tMean }, ...compRows])}</div>` : ''}
+    ${words.length ? `<div class="chart-block"><div class="chart-title">Words linked to ${esc(target)}</div><p class="chart-sub">Words that appear in target sentences, with the mean score of those sentences</p><div class="chips">${words.map(w => `<span class="chip ${w.v < 0 ? 'neg' : ''}">${esc(w.w)} · ${sgn(w.v)}${w.n > 1 ? ' ×' + w.n : ''}</span>`).join('')}</div></div>` : ''}
+    <div class="chart-block"><div class="chart-title">By interviewee</div><div class="table-wrap"><table>
+      <tr><th>Interviewee</th><th class="r">Sentences</th><th class="r">Overall</th><th class="r">Target</th><th class="r">Competitors</th></tr>
+      ${people.map(p => `<tr><td>${esc(p.name)}</td><td class="r num">${p.tagged.length}</td><td class="r">${scoreCell(p.overall)}</td><td class="r">${p.tgt.length ? scoreCell(p.tMean) : '–'}</td><td class="r">${p.cmp.length ? scoreCell(p.cMean) : '–'}</td></tr>`).join('')}
+    </table></div></div>
+    ${quotes.length ? `<div class="chart-block"><div class="chart-title">Strongest quotes</div>
+      ${[quotes[0], quotes[quotes.length - 1]].filter((q, i, a) => q && (i === 0 || q !== a[0])).map(q => `<blockquote>“${esc(q.s)}” <span class="score ${q.score < 0 ? 'neg' : ''}" style="font-style:normal">${sgn(q.score)}</span></blockquote>`).join('')}</div>` : ''}`;
+}
+$('#st-form').addEventListener('submit', e => { e.preventDefault(); busy($('#st-go'), 'Running…', runSentiment); });
+
+/* ---------- Google Reviews Analyzer ---------- */
+const STREETS = ['Chapel St', 'College St', 'Whitney Ave', 'State St', 'Orange St', 'Elm St', 'Church St', 'Crown St', 'York St', 'Temple St', 'Broadway', 'Audubon St'];
+const REV_POS = ['Fast service and the staff got my order right.', 'Clean, bright space with plenty of seating.', 'Consistently the best in the neighborhood.', 'Friendly team who remember regulars.', 'Mobile order was ready the moment I walked in.', 'Great spot to work between classes.'];
+const REV_NEG = ['Waited twenty minutes during the morning rush.', 'Tables were dirty and the trash was overflowing.', 'Order was wrong twice this week.', 'Too crowded to find a seat after noon.', 'Staff seemed rushed and short with customers.', 'Wi-Fi kept dropping all afternoon.'];
+const AUTHORS = ['Jordan M.', 'Alex R.', 'Sam T.', 'Taylor K.', 'Chris P.', 'Morgan L.', 'Riley S.', 'Casey D.'];
+let locs = [], picked = new Set();
+function searchPlaces() {
+  const q = $('#gr-q').value.trim() || 'Business', city = $('#gr-city').value.trim();
+  const r = rng(hash(q.toLowerCase() + '|' + city.toLowerCase()));
+  const pool = [...STREETS].sort(() => r() - .5);
+  locs = Array.from({ length: 8 }, (_, i) => {
+    const rating = +(3 + r() * 1.8).toFixed(1);
+    return { id: i, name: `${q}, ${Math.floor(r() * 900) + 100} ${pool[i]}`, x: 70 + r() * 660, y: 50 + r() * 350, rating,
+      count: Math.floor(r() * 1400) + 60, seed: hash(q + i + city) };
+  });
+  picked = new Set([0, 1, 2].slice(0, +$('#gr-n').value));
+  drawMap(); renderList();
+}
+function drawMap() {
+  let s = `<svg viewBox="0 0 800 450" role="group" aria-label="Map of ${esc($('#gr-city').value || 'search area')}">`;
+  s += `<rect class="park" x="300" y="150" width="170" height="120"/><text class="street-name" x="385" y="214" text-anchor="middle">Green</text>`;
+  [60, 150, 270, 360].forEach(y => s += `<line class="street" x1="0" x2="800" y1="${y}" y2="${y}"/>`);
+  [120, 300, 470, 640].forEach(x => s += `<line class="street" y1="0" y2="450" x1="${x}" x2="${x}"/>`);
+  [105, 205, 315, 410].forEach(y => s += `<line class="street-sm" x1="0" x2="800" y1="${y}" y2="${y}"/>`);
+  [40, 210, 385, 555, 730].forEach(x => s += `<line class="street-sm" y1="0" y2="450" x1="${x}" x2="${x}"/>`);
+  s += `<line class="street" x1="0" y1="440" x2="800" y2="20"/>`;
+  [['Chapel St', 20, 145], ['Elm St', 20, 265], ['College St', 306, 445], ['Church St', 476, 30], ['Whitney Ave', 646, 445]].forEach(([n, x, y]) => s += `<text class="street-name" x="${x}" y="${y}">${n}</text>`);
+  locs.forEach((l, i) => s += `<g class="pin" tabindex="0" role="button" data-pin="${i}" aria-pressed="${picked.has(i)}" aria-label="${esc(l.name)}"><rect x="${l.x - 13}" y="${l.y - 13}" width="26" height="26"/><text x="${l.x}" y="${l.y + 4}" text-anchor="middle">${i + 1}</text></g>`);
+  $('#gr-map').innerHTML = s + '</svg>';
+}
+function renderList() {
+  const N = +$('#gr-n').value;
+  $('#gr-list').innerHTML = locs.map((l, i) => `<li><label><input type="checkbox" id="gr-loc-${i}" data-loc="${i}" ${picked.has(i) ? 'checked' : ''} ${!picked.has(i) && picked.size >= N ? 'disabled' : ''}><span><strong style="color:var(--navy)">${i + 1}</strong> ${esc(l.name.split(', ')[1])}</span></label></li>`).join('');
+  $('#gr-count').textContent = `${picked.size} of ${N} selected`;
+  $('#gr-go').disabled = !picked.size;
+}
+function toggle(i) {
+  if (picked.has(i)) picked.delete(i); else if (picked.size < +$('#gr-n').value) picked.add(i);
+  drawMap(); renderList();
+}
+$('#gr-map').addEventListener('click', e => { const p = e.target.closest('[data-pin]'); if (p) toggle(+p.dataset.pin); });
+$('#gr-map').addEventListener('keydown', e => { const p = e.target.closest('[data-pin]'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(+p.dataset.pin); $(`[data-pin="${p.dataset.pin}"]`).focus(); } });
+$('#gr-list').addEventListener('change', e => { if (e.target.dataset.loc != null) toggle(+e.target.dataset.loc); });
+$('#gr-n').addEventListener('input', e => { $('#gr-n-out').textContent = e.target.value; const N = +e.target.value; picked = new Set([...picked].slice(0, N)); drawMap(); renderList(); });
+$('#gr-x').addEventListener('input', e => $('#gr-x-out').textContent = e.target.value);
+$('#gr-search').addEventListener('submit', e => { e.preventDefault(); searchPlaces(); $('#gr-results').innerHTML = `<p class="empty">Select locations on the map, then choose Analyze reviews.</p>`; });
+function runReviews() {
+  const X = +$('#gr-x').value, sel = [...picked].sort((a, b) => a - b).map(i => locs[i]);
+  const data = sel.map(l => {
+    const r = rng(l.seed), sent = clamp((l.rating - 3.6) / 1.2 + (r() - .5) * .2, -1, 1);
+    const day = () => `${['Sep', 'Oct'][Math.floor(r() * 2)]} ${Math.floor(r() * 28) + 1}`;
+    const pick = (bank, stars) => Array.from({ length: X }, (_, k) => ({ text: bank[(Math.floor(r() * bank.length) + k) % bank.length], who: AUTHORS[Math.floor(r() * AUTHORS.length)], when: day(), stars: stars() }));
+    return { ...l, sent, pos: pick(REV_POS, () => 4 + Math.round(r())), neg: pick(REV_NEG, () => 1 + Math.round(r())) };
+  });
+  const star = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+  const totalReviews = data.reduce((a, d) => a + d.count, 0);
+  $('#gr-results').innerHTML = `
+    <div class="results-head"><h2>${esc($('#gr-q').value)} reviews across ${data.length} location${data.length > 1 ? 's' : ''}</h2>
+      <p class="demo-flag">Example results. The live tool pulls reviews from Google through the YUCG backend.</p></div>
+    ${kpis([[data.length, 'Locations'], [fmt(totalReviews), 'Reviews'], [(data.reduce((a, d) => a + d.rating * d.count, 0) / totalReviews).toFixed(2), 'Weighted star rating'], [sgn(data.reduce((a, d) => a + d.sent, 0) / data.length), 'Mean sentiment']])}
+    <div class="chart-block"><div class="chart-title">Sentiment by location</div>${divBars(data.map(d => ({ label: `${d.id + 1}. ${d.name.split(', ')[1]}`, value: d.sent })))}</div>
+    <div class="chart-block"><div class="chart-title">Top ${X} positive and negative reviews</div>
+      <div>${data.map((d, k) => `<details ${k === 0 ? 'open' : ''}><summary><h3>${d.id + 1}. ${esc(d.name.split(', ')[1])}</h3><span class="rv-count muted num">${fmt(d.count)} reviews</span><span class="score num">${d.rating.toFixed(1)} ★</span></summary>
+        <div class="reviews"><div><div class="chart-title" style="font-size:16px;margin-bottom:10px">Most positive</div><ul>${d.pos.map(v => `<li><span class="stars">${star(v.stars)}</span><br>${esc(v.text)}<div class="meta">${v.who} · ${v.when}</div></li>`).join('')}</ul></div>
+        <div><div class="chart-title" style="font-size:16px;margin-bottom:10px">Most negative</div><ul>${d.neg.map(v => `<li><span class="stars">${star(v.stars)}</span><br>${esc(v.text)}<div class="meta">${v.who} · ${v.when}</div></li>`).join('')}</ul></div></div></details>`).join('')}</div></div>`;
+}
+$('#gr-go').addEventListener('click', () => busy($('#gr-go'), 'Analyzing…', runReviews));
+
+/* ---------- Analytics ---------- */
+function renderDash() {
+  const r = rng(20261029), days = 30;
+  const labels = Array.from({ length: days }, (_, i) => { const d = new Date(2026, 8, 30 + i); return `${d.toLocaleString('en-US', { month: 'short' })} ${d.getDate()}`; });
+  const visits = labels.map((_, i) => Math.round(28 + 14 * Math.sin(i / 3.2) + i * .9 + r() * 14 + ((i % 7) > 4 ? -12 : 0)));
+  const runs = visits.map(v => Math.round(v * (.12 + r() * .1)));
+  const tools = [['Reddit Analyzer', 96], ['Sentiment Analyzer', 61], ['Google Reviews', 55]];
+  const recent = [['Oct 28', 'Reddit Analyzer', 'r/travel · “Turkish Airlines”'], ['Oct 28', 'Google Reviews', 'Starbucks · 4 locations'], ['Oct 27', 'Sentiment Analyzer', '6 transcripts · Blue Bottle'], ['Oct 27', 'Reddit Analyzer', 'r/personalfinance · “robo advisor”'], ['Oct 26', 'Google Reviews', 'Shake Shack · 3 locations']];
+  $('#an-dash').innerHTML = `
+    <div class="results-head"><h2>Last 30 days</h2><p class="demo-flag">Example figures for this preview.</p></div>
+    ${kpis([[fmt(visits.reduce((a, b) => a + b, 0)), 'Visits'], [fmt(runs.reduce((a, b) => a + b, 0)), 'Analyses run'], ['38', 'Active members'], ['4.2 min', 'Median analysis time']])}
+    <div class="dash-grid">
+      <div class="chart-block"><div class="chart-title">Daily visits and analyses</div>
+        ${lineChart({ labels, series: [{ values: visits, color: '#1C366A', area: true }, { values: runs, color: '#A0A09F' }], label: 'Daily visits and analyses' })}
+        <div class="legend"><span><i class="c-pos"></i>Visits</span><span><i class="c-neu"></i>Analyses run</span></div></div>
+      <div class="chart-block"><div class="chart-title">Analyses by tool</div>${hBars(tools.map(([l, v]) => ({ label: l, value: v })))}</div>
+    </div>
+    <div class="chart-block"><div class="chart-title">Recent activity</div><div class="table-wrap"><table>
+      <tr><th>Date</th><th>Tool</th><th>Query</th></tr>${recent.map(r => `<tr><td class="num">${r[0]}</td><td>${r[1]}</td><td>${esc(r[2])}</td></tr>`).join('')}</table></div></div>
+    <div><button class="btn" type="button" id="an-lock">Lock analytics</button></div>`;
+  $('#an-lock').addEventListener('click', () => { try { sessionStorage.removeItem('yucg-an'); } catch {} $('#an-dash').hidden = true; $('#an-gate').hidden = false; $('#an-pw').value = ''; });
+}
+function unlock() { $('#an-gate').hidden = true; $('#an-dash').hidden = false; renderDash(); }
+$('#an-gate').addEventListener('submit', e => {
+  e.preventDefault();
+  if ($('#an-pw').value === 'yucg-demo') { $('#an-err').hidden = true; try { sessionStorage.setItem('yucg-an', '1'); } catch {} unlock(); }
+  else $('#an-err').hidden = false;
+});
+try { if (sessionStorage.getItem('yucg-an')) unlock(); } catch {}
+
+/* ---------- Boot: open each tool in a working state ---------- */
+renderQueue(); runReddit(); runSentiment(); searchPlaces(); runReviews();
+show(location.hash.slice(1));
+</script>
+
+</body></html>

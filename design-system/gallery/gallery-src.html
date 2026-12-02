@@ -1,0 +1,666 @@
+<title>YUCG Component Library</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* ===== Library CSS: extracted verbatim from design.md section 11 at build time ===== */
+{{LIB_CSS}}
+
+/* ===== Gallery chrome (not part of the library) =====
+   Layout: sticky index on the left, one entry per component on the right; each entry = name, use, live demo, markup. Single light look by choice. */
+:root{ --g-code-bg:#F6F6F5; --g-code-ink:#2F2E2E; color-scheme:light; }
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.g-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(32px,4vw,64px);align-items:start;padding-block:56px}
+.g-index{position:sticky;top:max(24px,env(safe-area-inset-top,0px));max-height:calc(100vh - 48px);overflow:auto;font-size:15px;display:flex;flex-direction:column;gap:18px;padding-right:8px}
+.g-index h2{font-size:14px;color:var(--yucg-muted);font-weight:400;margin-bottom:6px}
+.g-index ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.g-index a{color:var(--yucg-navy);text-decoration:none;opacity:.7;display:block;padding:2px 0}
+.g-index a:hover,.g-index a.is-here{opacity:1;font-weight:700}
+.g-filter{border-bottom:1px solid var(--yucg-gray);display:flex}
+.g-filter:focus-within{border-color:var(--yucg-navy)}
+.g-filter input{font:400 15px/1.4 var(--yucg-font-body);border:0;background:transparent;padding:8px 0;width:100%;outline:none;color:var(--yucg-ink)}
+.g-main{display:flex;flex-direction:column;gap:88px;min-width:0}
+.g-group-title{font-size:var(--yucg-size-band);padding-bottom:10px;border-bottom:1px solid var(--yucg-navy);margin-bottom:-40px}
+.g-entry{display:flex;flex-direction:column;gap:16px;min-width:0}
+.g-entry-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px}
+.g-entry-head h3{font-size:26px}
+.g-name{font:400 14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--yucg-navy);background:var(--yucg-navy-06);padding:3px 8px;border:0;cursor:pointer}
+.g-name:hover{background:var(--yucg-navy-20)}
+.g-use{max-width:44em}
+.g-demo{border:1px solid var(--yucg-rule);padding:clamp(20px,3vw,36px);min-width:0;position:relative}
+.g-demo--bleed{padding:0;overflow:hidden}
+.g-demo--bleed .yucg-hero{min-height:440px}
+.g-code summary{cursor:pointer;color:var(--yucg-navy);font-size:15px;list-style:none;display:inline-flex;gap:6px}
+.g-code summary::-webkit-details-marker{display:none}
+.g-code summary::before{content:"+";color:var(--yucg-gray)}
+.g-code[open] summary::before{content:"–"}
+.g-code pre{margin:12px 0 0;background:var(--g-code-bg);color:var(--g-code-ink);padding:18px;overflow-x:auto;font:400 13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;max-height:420px}
+.g-ph{background:var(--yucg-navy-06);display:flex;align-items:center;justify-content:center;color:var(--yucg-muted);font-style:italic;aspect-ratio:4/3;width:100%}
+.g-caption{font-size:14px;color:var(--yucg-muted);font-style:italic}
+.g-stack{display:flex;flex-direction:column;gap:28px}
+.g-row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.g-toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--yucg-navy);color:var(--yucg-white);padding:12px 22px;font-size:15px;z-index:20}
+.g-empty{color:var(--yucg-muted);font-size:var(--yucg-size-lead)}
+@media (max-width:900px){
+  .g-layout{grid-template-columns:minmax(0,1fr)}
+  .g-index{position:static;max-height:none;flex-direction:row;flex-wrap:wrap;gap:12px 24px}
+  .g-index nav{display:none}
+  .g-row2{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+
+<header class="yucg-header">
+  <div class="yucg-container yucg-header__inner">
+    <a class="yucg-header__brand" href="#top"><img src="{{LOGO}}" alt="YUCG"><span>Design System</span></a>
+    <nav class="yucg-nav" aria-label="Gallery">
+      <a href="#g-foundation" aria-current="page">Components</a>
+      <a href="#g-recipes">Recipes</a>
+    </nav>
+  </div>
+</header>
+
+<section class="yucg-page-hero" id="top">
+  <div class="yucg-container">
+    <p class="yucg-page-hero__kicker">design.md, section 11</p>
+    <h1>Component<br>Library</h1>
+    <p class="yucg-lead">Every YUCG component rendered live from the CSS in design.md. Click a name to copy it, then ask for components by name when you build a page.</p>
+  </div>
+</section>
+
+<div class="yucg-container g-layout">
+  <aside class="g-index">
+    <div class="g-filter"><input type="text" id="g-q" placeholder="Filter components" aria-label="Filter components" autocomplete="off"></div>
+    <nav id="g-nav" aria-label="Component index"></nav>
+  </aside>
+
+  <main class="g-main" id="g-main">
+
+  <!-- ================= Foundation ================= -->
+  <h2 class="g-group-title" data-group="Foundation" id="g-foundation">Foundation</h2>
+
+  <article class="g-entry" id="yucg-foundation" data-name="yucg-foundation" data-title="Foundation" data-use="Tokens, square-corner reset and the serif. Always include it.">
+    <div class="g-demo">
+      <div class="g-stack">
+        <div class="yucg-kpis">
+          <div><strong style="color:var(--yucg-navy)">■</strong><span>Navy #1C366A</span></div>
+          <div><strong style="color:var(--yucg-navy-overlay)">■</strong><span>Navy overlay 72%</span></div>
+          <div><strong style="color:var(--yucg-navy-20)">■</strong><span>Navy 20%</span></div>
+          <div><strong style="color:var(--yucg-ink)">■</strong><span>Ink #2F2E2E</span></div>
+          <div><strong style="color:var(--yucg-gray)">■</strong><span>Gray #A0A09F</span></div>
+        </div>
+        <div class="g-stack" style="gap:14px">
+          <h1 style="font-size:var(--yucg-size-hero);line-height:1;letter-spacing:.02em">Hero title 56</h1>
+          <h2 style="font-size:var(--yucg-size-h2)">Feature heading 50</h2>
+          <h2 style="font-size:var(--yucg-size-section)">Section title 46</h2>
+          <h2 style="font-size:var(--yucg-size-band)">Band title 38</h2>
+          <p class="yucg-lead">Lead paragraph 22. YUCG is a student-led consulting group working on high-impact, cross-industry business challenges.</p>
+          <p>Body and UI 16. Body copy is ink, never navy, so headings stay distinct.</p>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="g-entry" id="yucg-container" data-name="yucg-container" data-title="Container" data-use="Centers content at 1180px max with side gutters that clear phone safe areas.">
+    <div class="g-demo g-demo--bleed"><div style="background:var(--yucg-navy-06)"><div class="yucg-container" style="background:var(--yucg-white);padding-block:20px"><p>Content sits inside <code>.yucg-container</code>; the tinted edges are the gutter.</p></div></div></div>
+  </article>
+
+  <article class="g-entry" id="yucg-band" data-name="yucg-band" data-title="Band" data-use="Any full-width section. Modifiers: --navy, --tight, --flush-top.">
+    <div class="g-demo g-demo--bleed">
+      <section class="yucg-band yucg-band--tight"><div class="yucg-container"><p class="yucg-lead">White band, <code>.yucg-band--tight</code></p></div></section>
+      <section class="yucg-band yucg-band--navy yucg-band--tight"><div class="yucg-container"><p class="yucg-lead">Navy band, <code>.yucg-band--navy</code></p></div></section>
+    </div>
+  </article>
+
+  <!-- ================= Page frame ================= -->
+  <h2 class="g-group-title" data-group="Page frame">Page frame</h2>
+
+  <article class="g-entry" id="yucg-header" data-name="yucg-header" data-title="Header and nav" data-use="Logo left, bold navy text links right. Current page at full strength, others at 62%. Extra links collapse into More (yucg-nav).">
+    <div class="g-demo g-demo--bleed" style="overflow:visible">
+      <header class="yucg-header">
+        <div class="yucg-container yucg-header__inner">
+          <a class="yucg-header__brand" href="#yucg-header"><img src="{{LOGO}}" alt="YUCG"></a>
+          <nav class="yucg-nav" aria-label="Example">
+            <a href="#yucg-header">Services</a>
+            <a href="#yucg-header" aria-current="page">About Us</a>
+            <a href="#yucg-header">Join Us</a>
+            <a href="#yucg-header">Contact</a>
+            <details class="yucg-nav__more"><summary>More</summary><div><a href="#yucg-header">Blog</a><a href="#yucg-header">FAQ</a></div></details>
+          </nav>
+        </div>
+      </header>
+    </div>
+  </article>
+
+  <article class="g-entry" id="yucg-footer" data-name="yucg-footer" data-title="Footer and social icons" data-use="Logo, location, email and 24px monochrome social icons (yucg-social).">
+    <div class="g-demo g-demo--bleed">
+      <footer class="yucg-footer">
+        <div class="yucg-container yucg-footer__inner">
+          <div>
+            <img src="{{LOGO}}" alt="YUCG">
+            <p>Yale Undergraduate Consulting Group<br>New Haven, CT</p>
+            <p><a class="yucg-link" href="#yucg-footer">EMAIL</a></p>
+          </div>
+          <ul class="yucg-social">
+            <li><a href="#yucg-footer" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17.5 5.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg></a></li>
+            <li><a href="#yucg-footer" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v9h4v-9h3l.5-4h-3.5V8.8c0-.5.3-.8.5-.8z"/></svg></a></li>
+            <li><a href="#yucg-footer" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M3 3h4v4H3zM3 9h4v12H3zM9 9h3.8v1.7c.6-1 1.9-2 3.9-2 3.6 0 4.3 2.3 4.3 5.4V21h-4v-6.1c0-1.5 0-3.3-2-3.3s-2.3 1.6-2.3 3.2V21H9z"/></svg></a></li>
+          </ul>
+        </div>
+      </footer>
+    </div>
+  </article>
+
+  <!-- ================= Sections ================= -->
+  <h2 class="g-group-title" data-group="Sections">Sections</h2>
+
+  <article class="g-entry" id="yucg-hero" data-name="yucg-hero" data-title="Hero" data-use="Full-bleed member photo under a 72% navy tint, stacked white title, two light ghost buttons. Set --yucg-hero-img to a photo; without one it is solid navy, as shown.">
+    <div class="g-demo g-demo--bleed">
+      <section class="yucg-hero">
+        <div class="yucg-container">
+          <h1>Yale Undergraduate<br>Consulting Group</h1>
+          <p class="yucg-lead">High-impact, cross-industry business challenges, solved by the next generation of talent at Yale.</p>
+          <div class="yucg-btn-group">
+            <a class="yucg-btn yucg-btn--light" href="#yucg-hero">About Us</a>
+            <a class="yucg-btn yucg-btn--light" href="#yucg-hero">Join Us</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </article>
+
+  <article class="g-entry" id="yucg-page-hero" data-name="yucg-page-hero" data-title="Page hero" data-use="Compact navy band that opens an inner page or tool. Sentence-case kicker, never uppercase.">
+    <div class="g-demo g-demo--bleed">
+      <section class="yucg-page-hero">
+        <div class="yucg-container">
+          <p class="yucg-page-hero__kicker">Reddit tool</p>
+          <h1>Reddit Analyzer</h1>
+          <p class="yucg-lead">Analyze sentiment of Reddit discussions on any topic across subreddits.</p>
+        </div>
+      </section>
+    </div>
+  </article>
+
+  <article class="g-entry" id="yucg-split" data-name="yucg-split" data-title="Split" data-use="Two-line feature heading left, lead copy right. The &quot;Who Are We?&quot; pattern. Add yucg-split--center inside navy bands.">
+    <div class="g-demo">
+      <div class="yucg-split">
+        <h2>Who<br>Are We?</h2>
+        <div class="yucg-split__body">
+          <p class="yucg-lead">YUCG is a student-led consulting group that partners with companies, startups and nonprofits on high-impact, cross-industry business challenges.</p>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="g-entry" id="yucg-feature" data-name="yucg-feature" data-title="Feature" data-use="Photo on one side, heading, copy and a CTA on the other. The &quot;Explore YUCG&quot; pattern. Add yucg-feature--reverse to flip.">
+    <div class="g-demo">
+      <div class="yucg-feature">
+        <div class="g-ph">Member photo</div>
+        <div class="yucg-feature__body">
+          <h2>Explore<br>YUCG</h2>
+          <p class="yucg-lead">Beyond client work, members get to know each other on retreats, project dinners, formals and trips to New York.</p>
+          <a class="yucg-btn" href="#yucg-feature">Join Us</a>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="g-entry" id="yucg-section-title" data-name="yucg-section-title" data-title="Section title" data-use="Centered 46px title above a logo grid or columns.">
+    <div class="g-demo"><h2 class="yucg-section-title" style="margin-bottom:0">Our Recent Clients</h2></div>
+  </article>
+
+  <article class="g-entry" id="yucg-navy-band" data-name="yucg-navy-band" data-title="Navy band" data-use="Navy band with a 38px band title and copy. Pairs with yucg-split--center or yucg-press.">
+    <div class="g-demo g-demo--bleed">
+      <section class="yucg-band yucg-band--navy yucg-band--tight">
+        <div class="yucg-container yucg-split yucg-split--center">
+          <h2 class="yucg-band-title">In Development</h2>
+          <p class="yucg-lead">New tools are on the way, with more analytics and insights for project teams.</p>
+        </div>
+      </section>
+    </div>
+  </article>
+
+  <article class="g-entry" id="yucg-columns" data-name="yucg-columns" data-title="Columns" data-use="Two to four text columns separated by hairlines, no cards. Set --cols.">
+    <div class="g-demo">
+      <div class="yucg-columns" style="--cols:3">
+        <article><h3>Strategy</h3><p>Market entry, growth plans and competitive positioning.</p><a class="yucg-btn" href="#yucg-columns">Learn more</a></article>
+        <article><h3>Operations</h3><p>Process redesign, cost reviews and supply chain questions.</p><a class="yucg-btn" href="#yucg-columns">Learn more</a></article>
+        <article><h3>Social Impact</h3><p>Program evaluation and growth for nonprofits and public agencies.</p><a class="yucg-btn" href="#yucg-columns">Learn more</a></article>
+      </div>
+    </div>
+  </article>
+
+  <!-- ================= Proof ================= -->
+  <h2 class="g-group-title" data-group="Proof">Proof</h2>
+
+  <article class="g-entry" id="yucg-logo-wall" data-name="yucg-logo-wall" data-title="Logo wall" data-use="Native-color logos at one height in a centered grid. No borders, cards or shadows. Set --logo-h.">
+    <div class="g-demo">
+      <h2 class="yucg-section-title">After YUCG</h2>
+      <ul class="yucg-logo-wall" style="--logo-h:44px">{{LOGOS8}}</ul>
+      <p class="g-caption" style="margin-top:24px">Placeholder wordmarks. Use the real client and employer logos.</p>
+    </div>
+  </article>
+
+  <article class="g-entry" id="yucg-logo-row" data-name="yucg-logo-row" data-title="Logo row" data-use="Single centered row of sponsor logos on white.">
+    <div class="g-demo"><ul class="yucg-logo-row" style="--logo-h:40px">{{LOGOS4}}</ul></div>
+  </article>
+
+  <article class="g-entry" id="yucg-press" data-name="yucg-press" data-title="Press thumbnails" data-use="129px square thumbnails on a navy band, each linking to the article.">
+    <div class="g-demo g-demo--bleed">
+      <section class="yucg-band yucg-band--navy yucg-band--tight">
+        <div class="yucg-container">
+          <h2 class="yucg-band-title">Featured In</h2>
+          <ul class="yucg-press">{{PRESS}}</ul>
+        </div>
+      </section>
+    </div>
+  </article>
+
+  <article class="g-entry" id="yucg-stat-row" data-name="yucg-stat-row" data-title="Stat row" data-use="Large proof numbers where logos can't carry the claim. Turns white inside navy bands.">
+    <div class="g-demo">
+      <div class="yucg-stat-row">
+        <div><strong>120+</strong><span>Client projects</span></div>
+        <div><strong>15</strong><span>Years at Yale</span></div>
+        <div><strong>60</strong><span>Members</span></div>
+      </div>
+      <p class="g-caption" style="margin-top:20px">Placeholder numbers.</p>
+    </div>
+  </article>
+
+  <article class="g-entry" id="yucg-quote" data-name="yucg-quote" data-title="Quote" data-use="Client or member testimonial with a navy hairline.">
+    <div class="g-demo">
+      <figure class="yucg-quote">
+        <blockquote>The YUCG team gave us a market sizing we used in our Series A deck.</blockquote>
+        <figcaption>Founder, consumer health startup (placeholder)</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <!-- ================= Actions ================= -->
+  <h2 class="g-group-title" data-group="Actions">Actions</h2>
+
+  <article class="g-entry" id="yucg-btn" data-name="yucg-btn" data-title="Buttons" data-use="Square ghost buttons. Navy on white, --light on navy or photos, --block for full width. Group them with yucg-btn-group.">
+    <div class="g-demo g-demo--bleed">
+      <div class="g-row2" style="gap:0">
+        <div style="padding:32px" class="g-stack">
+          <div class="yucg-btn-group"><a class="yucg-btn" href="#yucg-btn">About Us</a><button class="yucg-btn" type="button" disabled>Disabled</button></div>
+          <button class="yucg-btn yucg-btn--block" type="button">Run analysis</button>
+        </div>
+        <div style="padding:32px;background:var(--yucg-navy)" class="yucg-band--navy">
+          <div class="yucg-btn-group"><a class="yucg-btn yucg-btn--light" href="#yucg-btn">About Us</a><a class="yucg-btn yucg-btn--light" href="#yucg-btn">Join Us</a></div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="g-entry" id="yucg-segmented" data-name="yucg-segmented" data-title="Segmented control" data-use="Two to four mutually exclusive options. The selected one fills navy. Try it.">
+    <div class="g-demo" style="max-width:520px">
+      <div class="yucg-segmented" role="group" aria-label="Mode">
+        <button type="button" aria-pressed="true">Single subreddit</button>
+        <button type="button" aria-pressed="false">Multi-subreddit</button>
+      </div>
+    </div>
+  </article>
+
+  <article class="g-entry" id="yucg-link" data-name="yucg-link" data-title="Text link" data-use="Inline navy link with an offset underline. Never the Wix blue.">
+    <div class="g-demo"><p>Read the <a class="yucg-link" href="#yucg-link">2025 annual report</a> for a full list of client projects.</p></div>
+  </article>
+
+  <!-- ================= Forms ================= -->
+  <h2 class="g-group-title" data-group="Forms">Forms</h2>
+
+  <article class="g-entry" id="yucg-field" data-name="yucg-field" data-title="Field" data-use="Label, underlined control and hint. Works for text, number, password, select and textarea. The underline turns navy on focus.">
+    <div class="g-demo">
+      <div class="g-row2">
+        <div class="yucg-field">
+          <label for="d-sub">Subreddit</label>
+          <div class="yucg-field__control"><span class="yucg-field__prefix">r/</span><input id="d-sub" type="text" placeholder="travel"></div>
+          <span class="yucg-field__hint">Without "r/".</span>
+        </div>
+        <div class="yucg-field">
+          <label for="d-range">Time range</label>
+          <div class="yucg-field__control"><select id="d-range"><option>Past week</option><option selected>Past year</option><option>All time</option></select></div>
+        </div>
+        <div class="yucg-field">
+          <label for="d-q">Search query</label>
+          <div class="yucg-field__control"><input id="d-q" type="text" value="Turkish Airlines"></div>
+        </div>
+        <div class="yucg-field">
+          <label for="d-max">Max posts</label>
+          <div class="yucg-field__control"><input id="d-max" type="number" placeholder="No limit"></div>
+          <span class="yucg-field__error">Enter a number from 1 to 500.</span>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="g-entry" id="yucg-range" data-name="yucg-range" data-title="Range" data-use="Slider with its live value on the right. Try it.">
+    <div class="g-demo" style="max-width:520px">
+      <div class="yucg-field"><label for="d-n">Max locations</label><div class="yucg-range"><input id="d-n" type="range" min="1" max="20" value="10"><output for="d-n">10</output></div></div>
+    </div>
+  </article>
+
+  <article class="g-entry" id="yucg-check" data-name="yucg-check" data-title="Checkbox and radio" data-use="Native controls tinted navy.">
+    <div class="g-demo">
+      <label class="yucg-check"><input type="checkbox" id="d-c1" checked> Include comments</label>
+      <label class="yucg-check"><input type="checkbox" id="d-c2"> Exclude deleted posts</label>
+      <label class="yucg-check"><input type="radio" name="d-r" id="d-r1" checked> Weekly</label>
+      <label class="yucg-check"><input type="radio" name="d-r" id="d-r2"> Monthly</label>
+    </div>
+  </article>
+
+  <article class="g-entry" id="yucg-dropzone" data-name="yucg-dropzone" data-title="Drop zone" data-use="File upload area with a faint navy fill and dashed gray edge. Darkens while a file is dragged over it. Try dropping a file.">
+    <div class="g-demo">
+      <label class="yucg-dropzone" for="d-files"><strong>Drop transcript files here or click to browse</strong><span id="d-files-msg">.docx and .txt</span><input id="d-files" type="file" multiple hidden></label>
+    </div>
+  </article>
+
+  <article class="g-entry" id="yucg-note" data-name="yucg-note" data-title="Note" data-use="Instructions or a short callout. Faint navy fill, no border.">
+    <div class="g-demo"><p class="yucg-note"><strong>Instructions:</strong> Enter a subreddit name (without "r/") and a search query to analyze sentiment of Reddit discussions.</p></div>
+  </article>
+
+  <article class="g-entry" id="yucg-form-group" data-name="yucg-form-group" data-title="Form group" data-use="A titled group of fields with a navy rule under the title.">
+    <div class="g-demo" style="max-width:520px">
+      <fieldset class="yucg-form-group">
+        <legend>Settings</legend>
+        <div class="yucg-field"><label for="d-tr">Time range</label><div class="yucg-field__control"><select id="d-tr"><option>Past year</option></select></div></div>
+        <div class="yucg-field"><label for="d-mp">Max posts (optional)</label><div class="yucg-field__control"><input id="d-mp" type="number" placeholder="No limit"></div></div>
+      </fieldset>
+    </div>
+  </article>
+
+  <!-- ================= Data ================= -->
+  <h2 class="g-group-title" data-group="Data">Data</h2>
+
+  <article class="g-entry" id="yucg-chart-tokens" data-name="yucg-chart-tokens" data-title="Chart tokens" data-use="Lato, the #00346B chart text color and the studio palette. Include once with any chart. Swatch classes set --c for every graph component.">
+    <div class="g-demo">
+      <div class="yucg-chart-block">
+        <div class="yucg-legend" style="justify-content:flex-start">
+          <span><i class="is-c1"></i>chart-1 navy</span><span><i class="is-c2"></i>chart-2 mid blue</span><span><i class="is-c3"></i>chart-3 sky</span><span><i class="is-c4"></i>chart-4 slate</span>
+          <span><i class="is-c5"></i>chart-5 steel</span><span><i class="is-c6"></i>chart-6 pale blue</span><span><i class="is-c7"></i>chart-7 deep navy</span><span><i class="is-c8"></i>chart-8 mist blue</span>
+        </div>
+        <div class="yucg-legend" style="justify-content:flex-start">
+          <span><i class="is-focus"></i>Focus</span><span><i class="is-context"></i>Context</span>
+          <span><i style="--c:var(--yucg-seq-1)"></i>seq-1</span><span><i style="--c:var(--yucg-seq-2)"></i>seq-2</span><span><i style="--c:var(--yucg-seq-3)"></i>seq-3</span><span><i style="--c:var(--yucg-seq-4)"></i>seq-4</span><span><i style="--c:var(--yucg-seq-5)"></i>seq-5</span>
+        </div>
+        <p style="font:400 14.7px/1.4 var(--yucg-font-chart);color:var(--yucg-chart-text)">Every word in a chart is Lato in #00346B. Aa Bb Cc 0123456789</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="g-entry" id="yucg-kpis" data-name="yucg-kpis" data-title="KPI row" data-use="Headline numbers for dashboards and results, split by hairlines. Page UI, so it stays in the website serif.">
+    <div class="g-demo">
+      <div class="yucg-kpis">
+        <div><strong>260</strong><span>Posts analyzed</span></div>
+        <div><strong>8,412</strong><span>Comments read</span></div>
+        <div><strong>+0.21</strong><span>Mean sentiment</span></div>
+        <div><strong>58%</strong><span>Positive posts</span></div>
+      </div>
+    </div>
+  </article>
+
+  <article class="g-entry" id="yucg-chart-block" data-name="yucg-chart-block" data-title="Chart block" data-use="The studio layout for any chart: centered takeaway title and subtitle, centered legend, the chart, then the source line bottom left. Transparent, no logo.">
+    <div class="g-demo">
+      <figure class="yucg-chart-block">
+        <figcaption><strong>Reddit Analyzer drives half of all analyses</strong><span>Analyses run by tool, last 30 days</span></figcaption>
+        <div class="yucg-legend"><span><i class="is-focus"></i>Most used</span><span><i class="is-context"></i>Other tools</span></div>
+        <div class="yucg-bars">
+          <div><span>Reddit Analyzer</span><i class="is-focus" style="width:100%"></i><b>96</b></div>
+          <div><span>Sentiment Analyzer</span><i class="is-context" style="width:64%"></i><b>61</b></div>
+          <div><span>Google Reviews</span><i class="is-context" style="width:57%"></i><b>55</b></div>
+        </div>
+        <p class="yucg-chart-source">Source: YUCG Analytics logs; YUCG analysis. Example data</p>
+      </figure>
+    </div>
+  </article>
+
+  <article class="g-entry" id="yucg-legend" data-name="yucg-legend" data-title="Legend" data-use="Centered under the title. Square swatches for bars; is-line for line samples, plus is-dotted for fitted or forecast series.">
+    <div class="g-demo">
+      <div class="yucg-legend">
+        <span><i class="is-line is-c1"></i>Actual</span><span><i class="is-line is-dotted is-c1"></i>Fitted</span>
+        <span><i class="is-line is-c2"></i>Forecast base</span><span><i class="is-c3"></i>Bar series</span>
+      </div>
+    </div>
+  </article>
+
+  <article class="g-entry" id="yucg-bars" data-name="yucg-bars" data-title="Bars" data-use="Horizontal bars with a thin baseline, navy by default. Use is-c2…is-c8 for categories, or is-focus and is-context to highlight one bar.">
+    <div class="g-demo">
+      <figure class="yucg-chart-block">
+        <figcaption><strong>Consulting is the top destination for alumni</strong><span>First role after YUCG, share of alumni</span></figcaption>
+        <div class="yucg-bars">
+          <div><span>Consulting</span><i style="width:100%"></i><b>42%</b></div>
+          <div><span>Finance</span><i class="is-c2" style="width:62%"></i><b>26%</b></div>
+          <div><span>Technology</span><i class="is-c3" style="width:43%"></i><b>18%</b></div>
+          <div><span>Other</span><i class="is-c5" style="width:33%"></i><b>14%</b></div>
+        </div>
+        <p class="yucg-chart-source">Example data</p>
+      </figure>
+    </div>
+  </article>
+
+  <article class="g-entry" id="yucg-diverging" data-name="yucg-diverging" data-title="Diverging bars" data-use="Scores from −1 to +1. Positive grows right in navy, negative grows left in sky, and the signed value always shows. Use divStyle(v) for the inline style.">
+    <div class="g-demo">
+      <figure class="yucg-chart-block">
+        <figcaption><strong>Three of four interviewees lean positive</strong><span>Mean sentence sentiment toward the client, −1 to +1</span></figcaption>
+        <div class="yucg-legend"><span><i class="is-pos"></i>Positive</span><span><i class="is-neg"></i>Negative</span></div>
+        <div class="yucg-diverging" id="d-div"></div>
+        <p class="yucg-chart-source">Example data</p>
+      </figure>
+    </div>
+  </article>
+
+  <article class="g-entry" id="yucg-mix" data-name="yucg-mix" data-title="Mix bar" data-use="100% stacked bar for shares. Sentiment uses navy, context gray and sky; other shares use is-c1…is-c8 in order.">
+    <div class="g-demo">
+      <figure class="yucg-chart-block">
+        <figcaption><strong>Most posts about the airline are positive</strong><span>Share of posts by sentiment, n = 260</span></figcaption>
+        <div class="yucg-legend"><span><i class="is-pos"></i>Positive</span><span><i class="is-neu"></i>Neutral</span><span><i class="is-neg"></i>Negative</span></div>
+        <div class="yucg-mix" role="img" aria-label="Positive 58%, neutral 27%, negative 15%"><i class="is-pos" style="width:58%">58%</i><i class="is-neu" style="width:27%">27%</i><i class="is-neg" style="width:15%">15%</i></div>
+        <p class="yucg-chart-source">Source: Reddit; YUCG analysis. Example data</p>
+      </figure>
+    </div>
+  </article>
+
+  <article class="g-entry" id="yucg-line-chart" data-name="yucg-line-chart" data-title="Line chart" data-use="yucgLineChart() and yucgLegend(): dashed gridlines, no axis line, 2.8px lines without markers, rotated y-axis title. A fitted or forecast series is dotted in its actual series' color." data-code="const series = [{ name: 'Actual', values: actual }, { name: 'Fitted', values: fitted }];
+chart.innerHTML = `
+  <figure class=&quot;yucg-chart-block&quot;>
+    <figcaption><strong>Arrivals track the model closely</strong><span>Monthly arrivals, millions</span></figcaption>
+    ${yucgLegend(series)}
+    ${yucgLineChart({ labels: months, series, yTitle: 'Arrivals (Millions)' })}
+    <p class=&quot;yucg-chart-source&quot;>Source: …; YUCG analysis</p>
+  </figure>`;">
+    <div class="g-demo">
+      <div id="d-line"></div>
+    </div>
+  </article>
+
+  <article class="g-entry" id="yucg-table" data-name="yucg-table" data-title="Table" data-use="Navy header rule, gray row rules, right-aligned tabular numbers. Scrolls sideways on its own when narrow.">
+    <div class="g-demo">
+      <div class="yucg-table">
+        <table>
+          <thead><tr><th>Post</th><th>Subreddit</th><th class="is-num">Upvotes</th><th class="is-num">Score</th></tr></thead>
+          <tbody>
+            <tr><td>Upgraded today and loved it</td><td>r/travel</td><td class="is-num">1,204</td><td class="is-num">+0.82</td></tr>
+            <tr><td>Lounge experience was excellent</td><td>r/awardtravel</td><td class="is-num">688</td><td class="is-num">+0.74</td></tr>
+            <tr><td>Cancelled my connection with no notice</td><td>r/travel</td><td class="is-num">2,031</td><td class="is-num">−0.79</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </article>
+
+  <article class="g-entry" id="yucg-chip" data-name="yucg-chip" data-title="Chips" data-use="Tags and keywords. Navy outline, gray for negative (.is-neg). Wrap in yucg-chips.">
+    <div class="g-demo"><div class="yucg-chips"><span class="yucg-chip">friendly · +0.71</span><span class="yucg-chip">quality · +0.55</span><span class="yucg-chip">clean · +0.48</span><span class="yucg-chip is-neg">slow · −0.45</span><span class="yucg-chip is-neg">expensive · −0.38</span></div></div>
+  </article>
+
+  <!-- ================= Disclosure ================= -->
+  <h2 class="g-group-title" data-group="Disclosure">Disclosure</h2>
+
+  <article class="g-entry" id="yucg-accordion" data-name="yucg-accordion" data-title="Accordion" data-use="FAQ rows or per-item detail on native details elements, so it works without script.">
+    <div class="g-demo">
+      <div class="yucg-accordion">
+        <details open><summary>How do I apply to YUCG?</summary><div>Applications open at the start of each semester. Placeholder answer: replace with the real process.</div></details>
+        <details><summary>Do I need business experience?</summary><div>Placeholder answer.</div></details>
+        <details><summary>How much time does a project take?</summary><div>Placeholder answer.</div></details>
+      </div>
+    </div>
+  </article>
+
+  <article class="g-entry" id="yucg-tabs" data-name="yucg-tabs" data-title="Tabs" data-use="Text tabs in the nav style. The active tab is full strength with a navy rule beneath. Try it.">
+    <div class="g-demo">
+      <div class="yucg-tabs" role="tablist" id="d-tabs">
+        <button role="tab" aria-selected="true">Overview</button>
+        <button role="tab" aria-selected="false">Results</button>
+        <button role="tab" aria-selected="false">Methodology</button>
+      </div>
+      <p style="padding-top:20px" id="d-tab-body">Overview panel.</p>
+    </div>
+  </article>
+
+  <article class="g-entry" id="yucg-gate" data-name="yucg-gate" data-title="Gate" data-use="Small centered form for a password, sign-up or single question.">
+    <div class="g-demo">
+      <form class="yucg-gate" onsubmit="event.preventDefault()">
+        <h2>Analytics Access</h2>
+        <p>Enter the analytics password to continue.</p>
+        <div class="yucg-field"><label for="d-pw">Password</label><div class="yucg-field__control"><input id="d-pw" type="password" autocomplete="off"></div></div>
+        <button class="yucg-btn yucg-btn--block" type="submit">Unlock</button>
+      </form>
+    </div>
+  </article>
+
+  <!-- ================= Recipes ================= -->
+  <h2 class="g-group-title" data-group="Recipes" id="g-recipes">Recipes</h2>
+
+  <article class="g-entry" id="yucg-workspace" data-name="yucg-workspace" data-title="Tool page" data-use="Recipe: form column on the left, results on the right, stacking on phones. Built entirely from the components above.">
+    <div class="g-demo">
+      <div class="yucg-workspace">
+        <form onsubmit="event.preventDefault()">
+          <div class="yucg-segmented" role="group" aria-label="Mode"><button type="button" aria-pressed="true">Single</button><button type="button" aria-pressed="false">Multi</button></div>
+          <p class="yucg-note"><strong>Instructions:</strong> Enter a subreddit and a search query.</p>
+          <fieldset class="yucg-form-group">
+            <legend>Settings</legend>
+            <div class="yucg-field"><label for="w-sub">Subreddit</label><div class="yucg-field__control"><span class="yucg-field__prefix">r/</span><input id="w-sub" type="text" value="travel"></div></div>
+            <div class="yucg-field"><label for="w-q">Search query</label><div class="yucg-field__control"><input id="w-q" type="text" value="Turkish Airlines"></div></div>
+          </fieldset>
+          <button class="yucg-btn yucg-btn--block" type="submit">Analyze Reddit</button>
+        </form>
+        <div>
+          <div class="yucg-kpis"><div><strong>260</strong><span>Posts</span></div><div><strong>+0.21</strong><span>Mean sentiment</span></div><div><strong>58%</strong><span>Positive</span></div></div>
+          <figure class="yucg-chart-block">
+            <figcaption><strong>Most posts are positive</strong><span>Share of posts by sentiment, n = 260</span></figcaption>
+            <div class="yucg-legend"><span><i class="is-pos"></i>Positive</span><span><i class="is-neu"></i>Neutral</span><span><i class="is-neg"></i>Negative</span></div>
+            <div class="yucg-mix"><i class="is-pos" style="width:58%">58%</i><i class="is-neu" style="width:27%">27%</i><i class="is-neg" style="width:15%">15%</i></div>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <p class="g-empty" id="g-none" hidden>No component matches that filter.</p>
+  </main>
+</div>
+
+<footer class="yucg-footer">
+  <div class="yucg-container yucg-footer__inner">
+    <div><img src="{{LOGO}}" alt="YUCG"><p>YUCG Design System · design.md section 11</p></div>
+  </div>
+</footer>
+
+<script>
+/* ===== Library JS: extracted verbatim from design.md section 11 ===== */
+{{LIB_JS}}
+</script>
+<script>
+/* ===== Gallery script ===== */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const escHTML = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// pretty-print a demo's markup for the "Show markup" panel
+function pretty(html) {
+  let out = '', depth = 0;
+  const voids = /^(img|input|br|hr|meta|link|source|path|rect|circle|line)$/i;
+  html.replace(/\s*\n\s*/g, ' ').split(/(<[^>]+>)/).filter(t => t.trim()).forEach(tok => {
+    const close = /^<\//.test(tok), open = /^<[a-z]/i.test(tok), name = (tok.match(/^<\/?([a-z0-9-]+)/i) || [])[1] || '';
+    if (close) depth = Math.max(0, depth - 1);
+    out += '  '.repeat(depth) + tok.trim() + '\n';
+    if (open && !voids.test(name) && !/\/>$/.test(tok)) depth++;
+  });
+  // join short open/text/close runs onto one line
+  return out.replace(/^( *)(<([a-z0-9-]+)[^>]*>)\n\s*([^<\n]+)\n\s*(<\/\3>)$/gim, '$1$2$4$5')
+            .replace(/data:image\/[^"]{60,}/g, 'logo.png').trim();
+}
+
+// build entry headers, markup panels and the index
+const groups = [];
+$$('#g-main > .g-group-title, #g-main > .g-entry').forEach(el => {
+  if (el.classList.contains('g-group-title')) { groups.push({ title: el.dataset.group, el, items: [] }); return; }
+  groups[groups.length - 1].items.push(el);
+  const head = document.createElement('div');
+  head.className = 'g-entry-head';
+  head.innerHTML = `<h3>${el.dataset.title}</h3><button type="button" class="g-name" title="Copy name">${el.dataset.name}</button>`;
+  const use = document.createElement('p'); use.className = 'g-use'; use.textContent = el.dataset.use;
+  el.prepend(head, use);
+  const demo = $('.g-demo', el);
+  const code = el.dataset.code || pretty(demo.innerHTML);
+  const d = document.createElement('details'); d.className = 'g-code';
+  d.innerHTML = `<summary>${el.dataset.code ? 'Show usage' : 'Show markup'}</summary><pre><code>${escHTML(code)}</code></pre>`;
+  el.append(d);
+});
+$('#g-nav').innerHTML = groups.map(g => `<div><h2>${g.title}</h2><ul>${g.items.map(i => `<li><a href="#${i.id}" data-for="${i.id}">${i.dataset.title}</a></li>`).join('')}</ul></div>`).join('');
+
+// copy names
+let toastTimer;
+function toast(msg) {
+  let t = $('.g-toast'); if (!t) { t = document.createElement('div'); t.className = 'g-toast'; t.setAttribute('role', 'status'); document.body.append(t); }
+  t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 1600);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.g-name'); if (!b) return;
+  const name = b.textContent;
+  navigator.clipboard?.writeText(name).then(() => toast(`Copied ${name}`), () => toast(name)) ?? toast(name);
+});
+
+// filter
+$('#g-q').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase(); let any = false;
+  groups.forEach(g => {
+    let shown = 0;
+    g.items.forEach(i => { const hit = !q || (i.dataset.name + ' ' + i.dataset.title + ' ' + i.dataset.use).toLowerCase().includes(q); i.hidden = !hit; shown += hit; });
+    g.el.hidden = !shown; any ||= shown > 0;
+    $$(`#g-nav a`).forEach(a => a.parentElement.hidden = $('#' + a.dataset.for).hidden);
+  });
+  $('#g-none').hidden = any;
+});
+
+// highlight the entry in view
+const io = new IntersectionObserver(es => es.forEach(en => {
+  if (en.isIntersecting) { $$('#g-nav a').forEach(a => a.classList.toggle('is-here', a.dataset.for === en.target.id)); }
+}), { rootMargin: '-20% 0px -70% 0px' });
+$$('.g-entry').forEach(e => io.observe(e));
+
+// demo data
+$('#d-div').innerHTML = [['Erin Yoon', .42], ['Marcus Lee', -.12], ['Priya Shah', .63], ['Jordan Park', -.38]]
+  .map(([n, v]) => `<div><span>${n}</span><p><i class="${v < 0 ? 'is-neg' : 'is-pos'}" style="${divStyle(v)}"></i></p><b>${(v > 0 ? '+' : '−') + Math.abs(v).toFixed(2)}</b></div>`).join('');
+{
+  let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const base = [1.6, 1.9, 2.6, 3.4, 4.6, 5.6, 6.9, 7.1, 5.9, 4.4, 2.5, 1.9];
+  const actual = base.map(v => +(v + (r() - .5) * .7).toFixed(2));
+  const series = [{ name: 'Actual', values: actual }, { name: 'Fitted', values: base }];
+  $('#d-line').innerHTML = `<figure class="yucg-chart-block">
+    <figcaption><strong>Arrivals track the seasonal model closely</strong><span>Monthly international arrivals, millions</span></figcaption>
+    ${yucgLegend(series)}
+    ${yucgLineChart({ labels: months, series, yTitle: 'Arrivals (Millions)', max: 8 })}
+    <p class="yucg-chart-source">Example data</p></figure>`;
+}
+$('#d-files').addEventListener('change', e => $('#d-files-msg').textContent = `${e.target.files.length} file(s) selected`);
+$('#yucg-dropzone .yucg-dropzone').addEventListener('drop', e => $('#d-files-msg').textContent = `${e.dataTransfer.files.length} file(s) dropped`);
+$('#d-tabs').addEventListener('click', e => {
+  const b = e.target.closest('[role=tab]'); if (!b) return;
+  $$('#d-tabs [role=tab]').forEach(x => x.setAttribute('aria-selected', x === b));
+  $('#d-tab-body').textContent = `${b.textContent} panel.`;
+});
+$$('.yucg-nav__more a').forEach(a => a.addEventListener('click', () => a.closest('details').open = false));
+
+if (location.hash && $(location.hash)) setTimeout(() => $(location.hash).scrollIntoView(), 50);
+</script>

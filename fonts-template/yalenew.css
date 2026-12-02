@@ -1,0 +1,5 @@
+/* Copy this file and the two YaleNew .woff2 files into public/fonts/ (git-ignored), then set NEXT_PUBLIC_YALENEW=1.
+   "YaleNew": 400 = Roman, 700 = Bold. "YaleNew Roman": Roman only, so bold menu text is drawn the way yaleconsulting.org draws it. */
+@font-face { font-family: "YaleNew"; src: url("/fonts/yalenew-roman.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "YaleNew"; src: url("/fonts/yalenew-bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "YaleNew Roman"; src: url("/fonts/yalenew-roman.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
