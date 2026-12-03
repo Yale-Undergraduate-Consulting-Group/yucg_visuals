@@ -9,5 +9,9 @@ next-env.d.ts
 !.env.example
 .DS_Store
 # YaleNew is licensed to Yale: keep it out of git (see README, "Fonts")
-public/fonts/
+chart-studio/public/fonts/
+*.woff
+*.woff2
+*.otf
+*.ttf
 .claude/
